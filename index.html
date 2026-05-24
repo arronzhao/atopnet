@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>每日金句金选</title>
+    <style>
+        /* 基础样式重置 */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* 铺满全屏，支持平滑颜色渐变过度 */
+        body {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #FFDEE9 0%, #B5FFFC 100%);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            transition: background 0.8s ease;
+            padding: 20px;
+        }
+
+        /* 朋友圈黄金比例卡片样式 */
+        .card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 40px 30px;
+            width: 100%;
+            max-width: 360px; /* 适配手机屏幕最佳视觉宽度 */
+            min-height: 460px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08), 0 5px 15px rgba(0, 0, 0, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            transition: transform 0.3s ease;
+        }
+
+        /* 顶部小修饰 */
+        .card::before {
+            content: "“";
+            position: absolute;
+            top: 15px;
+            left: 25px;
+            font-size: 80px;
+            color: rgba(0, 0, 0, 0.06);
+            font-family: Georgia, serif;
+            line-height: 1;
+        }
+
+        /* 日期与小副标题 */
+        .card-header {
+            font-size: 13px;
+            color: #666;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* 名言文本主体：重点加粗、易读 */
+        .quote-content {
+            font-size: 22px;
+            color: #222;
+            line-height: 1.6;
+            font-weight: 600;
+            text-align: justify;
+            word-break: break-all;
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+            transition: opacity 0.3s ease;
+        }
+
+        /* 作者信息 */
+        .quote-author {
+            font-size: 14px;
+            color: #555;
+            text-align: right;
+            font-weight: 500;
+            margin-bottom: 10px;
+            transition: opacity 0.3s ease;
+        }
+
+        /* 底部互动按钮：马卡龙精致质感 */
+        .btn {
+            background: #222;
+            color: #fff;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 50px;
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            transition: all 0.3s ease;
+            margin-top: 20px;
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+            background: #444;
+        }
+
+        /* 提示用户长按的小标签 */
+        .share-hint {
+            font-size: 11px;
+            color: rgba(0, 0, 0, 0.3);
+            margin-top: 15px;
+            letter-spacing: 0.5px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 卡片主体 -->
+    <div class="card" id="quoteCard">
+        <div>
+            <div class="card-header">
+                <span id="dateDisplay">TODAY</span>
+                <span>MINDSET</span>
+            </div>
+            <!-- 名言内容 -->
+            <div class="quote-content" id="quoteText">点击下方按钮，抽取你的今日好运金句。</div>
+        </div>
+        <!-- 作者 -->
+        <div class="quote-author" id="quoteAuthor"></div>
+    </div>
+
+    <!-- 触发按钮 -->
+    <button class="btn" onclick="generateQuote()">抽取今日句子</button>
+    
+    <!-- 朋友圈分享提示 -->
+    <div class="share-hint">截图即可完美分享至朋友圈</div>
+
+    <script>
+        // 1. 励志名言库数据（可自由增加或修改）
+        const quotes = [
+            { text: "不要等待机会，而要创造机会。", author: "—— 励志格言" },
+            { text: "种一棵树最好的时间是十年前，其次是现在。", author: "—— 非洲谚语" },
+            { text: "凡是过往，皆为序章。", author: "—— 莎士比亚" },
+            { text: "流水不争先，争的是滔滔不绝。", author: "—— 经典哲理" },
+            { text: "答案在路上，自由在风里。", author: "—— 佚名" },
+            { text: "追光的人，终会身披万丈光芒。", author: "—— 梦想家" },
+            { text: "星光不问赶路人，时光不负有心人。", author: "—— 岁月寄语" },
+            { text: "你所热爱的，就是你的生活。", author: "—— 罗曼·罗兰" }
+        ];
+
+        // 2. 柔和的高级感渐变背景颜色库
+        const backgrounds = [
+            "linear-gradient(135deg, #FFDEE9 0%, #B5FFFC 100%)",
+            "linear-gradient(135deg, #A1C4FD 0%, #C2E9FB 100%)",
+            "linear-gradient(135deg, #FEE140 0%, #FA709A 100%)",
+            "linear-gradient(135deg, #E0C3FC 0%, #8EC5FC 100%)",
+            "linear-gradient(135deg, #F12711 0%, #F5AF19 100%)",
+            "linear-gradient(135deg, #96fbc4 0%, #f9f586 100%)",
+            "linear-gradient(135deg, #FF9A9E 0%, #FECFEF 99%, #FECFEF 100%)",
+            "linear-gradient(135deg, #74EBD5 0%, #9ACEFA 100%)"
+        ];
+
+        // 自动初始化当前日期
+        function setTodayDate() {
+            const today = new Date();
+            const options = { month: 'short', day: 'numeric', weekday: 'short' };
+            // 输出格式类似于: 5月24日 周日
+            document.getElementById('dateDisplay').innerText = today.toLocaleDateString('zh-CN', options);
+        }
+        setTodayDate();
+
+        // 3. 核心功能：随机切换名言与背景
+        let lastQuoteIndex = -1;
+        let lastBgIndex = -1;
+
+        function generateQuote() {
+            const quoteTextEl = document.getElementById('quoteText');
+            const quoteAuthorEl = document.getElementById('quoteAuthor');
+
+            // 渐隐动画防闪烁
+            quoteTextEl.style.opacity = 0;
+            quoteAuthorEl.style.opacity = 0;
+
+            setTimeout(() => {
+                // 确保连续点击时不重复同一句名言
+                let randomQuoteIndex;
+                do {
+                    randomQuoteIndex = Math.floor(Math.random() * quotes.length);
+                } while (randomQuoteIndex === lastQuoteIndex && quotes.length > 1);
+                lastQuoteIndex = randomQuoteIndex;
+
+                // 确保连续点击时不重复同一种背景
+                let randomBgIndex;
+                do {
+                    randomBgIndex = Math.floor(Math.random() * backgrounds.length);
+                } while (randomBgIndex === lastBgIndex && backgrounds.length > 1);
+                lastBgIndex = randomBgIndex;
+
+                // 渲染数据与变换背景
+                const targetQuote = quotes[randomQuoteIndex];
+                quoteTextEl.innerText = targetQuote.text;
+                quoteAuthorEl.innerText = targetQuote.author;
+                document.body.style.background = backgrounds[randomBgIndex];
+
+                // 渐显恢复
+                quoteTextEl.style.opacity = 1;
+                quoteAuthorEl.style.opacity = 1;
+            }, 250);
+        }
+    </script>
+</body>
+</html>
